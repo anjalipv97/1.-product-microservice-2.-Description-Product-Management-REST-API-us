@@ -1,0 +1,44 @@
+
+name: Product Microservice CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    name: Build, Test and Security Scan
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Run application tests
+        run: |
+          python -m pytest -v
+
+      - name: Security vulnerability scan
+        run: |
+          pip install pip-audit
+          pip-audit -r requirements.txt
+
+      - name: Build Docker image
+        run: |
+          docker build -t product-microservice:${{ github.sha }} .
+
+      - name: Save build information
+        run: |
+          echo "Build completed successfully"
+          echo "Commit: ${{ github.sha }}"
