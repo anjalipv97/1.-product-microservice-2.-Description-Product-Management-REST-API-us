@@ -72,3 +72,42 @@ jobs:
           tags: |
             ghcr.io/anjalipv97/product-microservice:${{ github.sha }}
             ghcr.io/anjalipv97/product-microservice:latest
+
+  deploy-development:
+    name: Deploy to Development
+    needs: publish-image
+    runs-on: ubuntu-latest
+    environment: development
+
+    steps:
+      - name: Deploy application
+        run: |
+          echo "Deploying product microservice to Development"
+          echo "Image: ghcr.io/anjalipv97/product-microservice:${{ github.sha }}"
+          echo "Development deployment completed"
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: deploy-development
+    runs-on: ubuntu-latest
+    environment: staging
+
+    steps:
+      - name: Deploy application
+        run: |
+          echo "Deploying product microservice to Staging"
+          echo "Image: ghcr.io/anjalipv97/product-microservice:${{ github.sha }}"
+          echo "Staging deployment completed"
+
+  deploy-production:
+    name: Deploy to Production
+    needs: deploy-staging
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Deploy application
+        run: |
+          echo "Deploying product microservice to Production"
+          echo "Image: ghcr.io/anjalipv97/product-microservice:${{ github.sha }}"
+          echo "Production deployment completed"
